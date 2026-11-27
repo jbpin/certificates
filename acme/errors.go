@@ -426,5 +426,8 @@ func (e *Error) ToLog() (any, error) {
 // Render implements render.RenderableError for Error.
 func (e *Error) Render(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/problem+json")
+	if e.Status == http.StatusTooManyRequests {
+		w.Header().Set("Retry-After", "5") // idruide: KMS call queue (RFC 8555 §6.6)
+	}
 	render.JSONStatus(w, r, e, e.StatusCode())
 }

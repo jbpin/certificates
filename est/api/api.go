@@ -11,7 +11,9 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -376,6 +378,15 @@ func failSign(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.As(err, &sc) && sc.StatusCode() == http.StatusForbidden {
 		log.Error(w, r, err)
 		http.Error(w, "certificate request denied", http.StatusForbidden)
+		return
+	}
+	// idruide: a KMS out of budget (idruidekms BusyError) is a 503 the client retries.
+	if busy, ok := errors.AsType[interface {
+		error
+		RetryAfter() time.Duration
+	}](err); ok {
+		w.Header().Set("Retry-After", strconv.Itoa(int(busy.RetryAfter().Seconds())))
+		failWithStatus(w, r, http.StatusServiceUnavailable, errors.New("certificate authority busy, retry later"))
 		return
 	}
 	failWithStatus(w, r, http.StatusInternalServerError, fmt.Errorf("failed issuing certificate: %w", err))

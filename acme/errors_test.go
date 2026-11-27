@@ -2,6 +2,8 @@ package acme
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -51,4 +53,18 @@ func TestError_WithAdditionalErrorDetail(t *testing.T) {
 			assert.JSONEq(t, tt.want, string(b))
 		})
 	}
+}
+
+// idruide: a 429 (KMS call queue) carries Retry-After.
+func TestError_Render_retryAfter(t *testing.T) {
+	e := NewError(ErrorRateLimitedType, "busy")
+	e.Status = http.StatusTooManyRequests
+	w := httptest.NewRecorder()
+	e.Render(w, httptest.NewRequest(http.MethodPost, "/finalize", http.NoBody))
+	assert.Equal(t, http.StatusTooManyRequests, w.Code)
+	assert.Equal(t, "5", w.Header().Get("Retry-After"))
+
+	w = httptest.NewRecorder()
+	NewError(ErrorMalformedType, "bad").Render(w, httptest.NewRequest(http.MethodPost, "/finalize", http.NoBody))
+	assert.Empty(t, w.Header().Get("Retry-After"))
 }

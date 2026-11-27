@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -140,4 +141,19 @@ func Test_failSign(t *testing.T) {
 			assert.Equal(t, tt.wantBody, w.Body.String())
 		})
 	}
+}
+
+type kmsBusy struct{}
+
+func (kmsBusy) Error() string              { return "KMS busy" }
+func (kmsBusy) RetryAfter() time.Duration { return 5 * time.Second }
+
+// idruide: the idruidekms BusyError, under the authority's 500 wrapper, is a 503 with Retry-After.
+func Test_failSign_kmsBusy(t *testing.T) {
+	w := httptest.NewRecorder()
+	err := errs.Wrap(http.StatusInternalServerError, fmt.Errorf("error creating certificate: %w", kmsBusy{}), "authority.Sign")
+	failSign(w, httptest.NewRequest(http.MethodPost, "/simpleenroll", http.NoBody), err)
+	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
+	assert.Equal(t, "5", w.Header().Get("Retry-After"))
+	assert.Equal(t, "certificate authority busy, retry later\n", w.Body.String())
 }

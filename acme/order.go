@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"net/url"
 	"sort"
 	"strings"
@@ -317,6 +318,17 @@ func (o *Order) Finalize(ctx context.Context, db DB, csr *x509.CertificateReques
 				Type:   fmt.Sprintf("urn:smallstep:acme:error:%s", webhookErr.Code),
 				Detail: webhookErr.Message,
 			})
+			return acmeError
+		}
+
+		// idruide: a KMS out of budget (idruidekms BusyError) is a rateLimited the client retries.
+		if busy, ok := errors.AsType[interface {
+			error
+			RetryAfter() time.Duration
+		}](err); ok {
+			acmeError := NewDetailedError(ErrorRateLimitedType, "certificate authority busy, retry in %s", busy.RetryAfter())
+			acmeError.Status = http.StatusTooManyRequests
+			acmeError.Err = err
 			return acmeError
 		}
 

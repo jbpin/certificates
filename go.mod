@@ -48,6 +48,8 @@ require (
 	google.golang.org/protobuf v1.36.12
 )
 
+require github.com/ovh/kmip-go v0.9.2 // indirect
+
 require (
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a // indirect
@@ -154,6 +156,7 @@ require (
 	github.com/spf13/cast v1.7.0 // indirect
 	github.com/thales-e-security/pool v0.0.2 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
+	gitlab.com/idruidemc/security/idruidecas v0.0.0
 	go.etcd.io/bbolt v1.4.3 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.67.0 // indirect
@@ -177,3 +180,5 @@ require (
 )
 
 replace github.com/smallstep/linkedca => github.com/jbpin/linkedca v0.0.0-20261104160711-0c4b24b43e3d
+
+replace gitlab.com/idruidemc/security/idruidecas => ../../idruidecas

@@ -36,6 +36,7 @@ import (
 	_ "go.step.sm/crypto/kms/sshagentkms"
 	_ "go.step.sm/crypto/kms/tpmkms"
 	_ "go.step.sm/crypto/kms/yubikey"
+	_ "gitlab.com/idruidemc/security/idruidecas/idruidekms" // idruide: KMIP keys (OVHcloud KMS) behind a call queue
 
 	// Enabled cas interfaces.
 	_ "github.com/smallstep/certificates/cas/cloudcas"
