@@ -5,6 +5,9 @@ ARG TARGETOS TARGETARCH
 
 WORKDIR /src
 COPY . .
+# idruide: go.mod replaces gitlab.com/idruidemc/security/idruidecas with ../../idruidecas (= /idruidecas
+# from /src); pass it with --build-context idruidecas=<path to the idruidecas checkout>.
+COPY --from=idruidecas . /idruidecas
 
 RUN apk add --no-cache curl git make libcap
 RUN make V=1 GOOS_OVERRIDE="GOOS=$TARGETOS GOARCH=$TARGETARCH" bin/step-ca
